@@ -1,0 +1,240 @@
+﻿Executed on: 2026-12-18 (SQLite 3.49.1, PRAGMA foreign_keys = ON)
+
+>>> ShelfWise Community Library - Queries & Data Manipulation (Parts C & D)
+Rows affected: -1
+
+>>> PART C: Queries & Data Manipulation | C1. All books in the Fiction genre, ordered by price (highest first)
++---------+-----------------------+---------------+-------+--------------+
+| book_id | title                 | isbn          | price | total_copies |
++---------+-----------------------+---------------+-------+--------------+
+| 1       | The Monsoon Chronicle | 9780100000001 | 450.0 | 4            |
+| 8       | The Foggy Thames      | 9780100000008 | 420.0 | 3            |
+| 11      | River of Saffron      | 9780100000011 | 410.0 | 3            |
+| 4       | The Banyan Tree Tales | 9780100000004 | 320.0 | 5            |
++---------+-----------------------+---------------+-------+--------------+
+(4 rows)
+
+>>> C2. DISTINCT list of genres and DISTINCT list of branch cities
++-------------+
+| genre       |
++-------------+
+| Biography   |
+| Fantasy     |
+| Fiction     |
+| History     |
+| Mystery     |
+| Non-Fiction |
+| Science     |
+| Self-Help   |
+| Technology  |
++-------------+
+(9 rows)
+
+>>> SELECT DISTINCT city
++-----------+
+| city      |
++-----------+
+| Bengaluru |
+| Pune      |
++-----------+
+(2 rows)
+
+>>> C3. Books priced BETWEEN 300 and 800 whose title contains a given word (LIKE)
++---------+-----------------------+-------------+-------+
+| book_id | title                 | genre       | price |
++---------+-----------------------+-------------+-------+
+| 13      | The Quiet Analyst     | Non-Fiction | 490.0 |
+| 1       | The Monsoon Chronicle | Fiction     | 450.0 |
+| 8       | The Foggy Thames      | Fiction     | 420.0 |
+| 4       | The Banyan Tree Tales | Fiction     | 320.0 |
++---------+-----------------------+-------------+-------+
+(4 rows)
+
+>>> C4. Members with Membership Type IN ('Premium') whose membership ends this year
++-----------+---------------+-----------------+----------------+
+| member_id | member_name   | membership_type | membership_end |
++-----------+---------------+-----------------+----------------+
+| 14        | Tara Kulkarni | Premium         | 2026-11-01     |
+| 3         | Kabir Sharma  | Premium         | 2026-12-30     |
++-----------+---------------+-----------------+----------------+
+(2 rows)
+
+>>> C5. Loans that are not returned (Return Date IS NULL) and past the Due Date
++---------+---------+-----------+------------+------------+--------+
+| loan_id | book_id | member_id | issue_date | due_date   | status |
++---------+---------+-----------+------------+------------+--------+
+| 10      | 2       | 9         | 2026-11-20 | 2026-12-11 | Issued |
+| 11      | 3       | 10        | 2026-11-28 | 2026-12-12 | Issued |
+| 12      | 5       | 11        | 2026-11-22 | 2026-12-13 | Issued |
+| 13      | 7       | 12        | 2026-11-30 | 2026-12-14 | Issued |
+| 14      | 9       | 16        | 2026-11-24 | 2026-12-15 | Issued |
+| 15      | 12      | 17        | 2026-12-01 | 2026-12-15 | Issued |
++---------+---------+-----------+------------+------------+--------+
+(6 rows)
+
+>>> C6. UPDATE: set Status = 'Overdue' for those loans
+Rows affected: 6
+
+>>> C7. UPDATE: extend Membership End by one year for one member
+Rows affected: 1
+
+>>> C8. DELETE: remove a member who has no loans | (The failing DELETE test for a member WITH loans is placed at the end of this script as C8b so C1-D10 all execute first.)
+Rows affected: 1
+
+>>> PART D: SQL Functions & Joins | D1. Total number of books, and number of books per genre (COUNT, GROUP BY)
++-------------+
+| total_books |
++-------------+
+| 15          |
++-------------+
+(1 rows)
+
+>>> SELECT genre, COUNT(*) AS book_count
++-------------+------------+
+| genre       | book_count |
++-------------+------------+
+| Fiction     | 4          |
+| Technology  | 3          |
+| History     | 2          |
+| Biography   | 1          |
+| Fantasy     | 1          |
+| Mystery     | 1          |
+| Non-Fiction | 1          |
+| Science     | 1          |
+| Self-Help   | 1          |
++-------------+------------+
+(9 rows)
+
+>>> D2. Total stock value per branch (SUM of price * total_copies)
++-----------------------+-----------+-------------------+
+| branch_name           | city      | total_stock_value |
++-----------------------+-----------+-------------------+
+| ShelfWise Indiranagar | Bengaluru | 8310.0            |
+| ShelfWise Central     | Bengaluru | 7990.0            |
+| ShelfWise Koregaon    | Pune      | 6930.0            |
++-----------------------+-----------+-------------------+
+(3 rows)
+
+>>> D3. Average, cheapest and most expensive book price per genre (AVG, MIN, MAX)
++-------------+-----------+----------------+----------------------+
+| genre       | avg_price | cheapest_price | most_expensive_price |
++-------------+-----------+----------------+----------------------+
+| Technology  | 716.67    | 680.0          | 750.0                |
+| Science     | 590.0     | 590.0          | 590.0                |
+| History     | 580.0     | 520.0          | 640.0                |
+| Biography   | 560.0     | 560.0          | 560.0                |
+| Non-Fiction | 490.0     | 490.0          | 490.0                |
+| Fantasy     | 480.0     | 480.0          | 480.0                |
+| Fiction     | 400.0     | 320.0          | 450.0                |
+| Mystery     | 390.0     | 390.0          | 390.0                |
+| Self-Help   | 340.0     | 340.0          | 340.0                |
++-------------+-----------+----------------+----------------------+
+(9 rows)
+
+>>> D4. Genres with more than 3 books (HAVING)
++---------+------------+
+| genre   | book_count |
++---------+------------+
+| Fiction | 4          |
++---------+------------+
+(1 rows)
+
+>>> D5. INNER JOIN: book title, author name and branch name for every book
++------------------------------+-----------------+-----------------------+
+| title                        | author_name     | branch_name           |
++------------------------------+-----------------+-----------------------+
+| Echoes of Deccan             | Rohan Kulkarni  | ShelfWise Central     |
+| Midnight at Victoria Station | Elena Vance     | ShelfWise Central     |
+| Practical Python Patterns    | Marcus Chen     | ShelfWise Central     |
+| The Banyan Tree Tales        | Priya Nair      | ShelfWise Central     |
+| The Monsoon Chronicle        | Ananya Deshmukh | ShelfWise Central     |
+| Cloud Architecture Basics    | Marcus Chen     | ShelfWise Indiranagar |
+| Letters from Bombay          | Rohan Kulkarni  | ShelfWise Indiranagar |
+| Quantum Garden               | Priya Nair      | ShelfWise Indiranagar |
+| Starlight Over Hampi         | Ananya Deshmukh | ShelfWise Indiranagar |
+| The Foggy Thames             | Elena Vance     | ShelfWise Indiranagar |
+| Data Structures in Practice  | Marcus Chen     | ShelfWise Koregaon    |
+| Fortresses of Sahyadri       | Rohan Kulkarni  | ShelfWise Koregaon    |
+| Mindful Productivity         | Priya Nair      | ShelfWise Koregaon    |
+| River of Saffron             | Ananya Deshmukh | ShelfWise Koregaon    |
+| The Quiet Analyst            | Elena Vance     | ShelfWise Koregaon    |
++------------------------------+-----------------+-----------------------+
+(15 rows)
+
+>>> D6. INNER JOIN across three tables: member name, book title, issue date and due date for every loan
++---------+--------------------+------------------------------+------------+------------+----------+
+| loan_id | member_name        | title                        | issue_date | due_date   | status   |
++---------+--------------------+------------------------------+------------+------------+----------+
+| 1       | Aarav Menon        | The Monsoon Chronicle        | 2026-11-01 | 2026-11-22 | Returned |
+| 2       | Diya Nair          | Echoes of Deccan             | 2026-11-05 | 2026-11-19 | Returned |
+| 3       | Vivaan Reddy       | The Banyan Tree Tales        | 2026-11-10 | 2026-11-24 | Returned |
+| 4       | Kabir Sharma       | Practical Python Patterns    | 2026-11-12 | 2026-12-03 | Returned |
+| 5       | Sneha Iyer         | Starlight Over Hampi         | 2026-11-15 | 2026-11-29 | Returned |
+| 6       | Vikram Rao         | The Foggy Thames             | 2026-11-18 | 2026-12-09 | Returned |
+| 7       | Neha Kapoor        | River of Saffron             | 2026-11-20 | 2026-12-04 | Returned |
+| 8       | Arjun Verma        | The Quiet Analyst            | 2026-11-22 | 2026-12-13 | Returned |
+| 9       | Pooja Hegde        | Mindful Productivity         | 2026-11-25 | 2026-12-09 | Returned |
+| 10      | Siddharth Bose     | Echoes of Deccan             | 2026-11-20 | 2026-12-11 | Overdue  |
+| 11      | Anjali Patil       | Midnight at Victoria Station | 2026-11-28 | 2026-12-12 | Overdue  |
+| 12      | Karan Malhotra     | Practical Python Patterns    | 2026-11-22 | 2026-12-13 | Overdue  |
+| 13      | Ritu Deshpande     | Letters from Bombay          | 2026-11-30 | 2026-12-14 | Overdue  |
+| 14      | Anaya Gupta        | Cloud Architecture Basics    | 2026-11-24 | 2026-12-15 | Overdue  |
+| 15      | Reyansh Chatterjee | Fortresses of Sahyadri       | 2026-12-01 | 2026-12-15 | Overdue  |
+| 16      | Ira Sengupta       | The Monsoon Chronicle        | 2026-12-05 | 2026-12-26 | Issued   |
+| 17      | Devansh Pillai     | Midnight at Victoria Station | 2026-12-10 | 2026-12-24 | Issued   |
+| 18      | Meera Joshi        | The Banyan Tree Tales        | 2026-12-06 | 2026-12-27 | Issued   |
+| 19      | Aarav Menon        | The Banyan Tree Tales        | 2026-12-08 | 2026-12-29 | Issued   |
+| 20      | Diya Nair          | Starlight Over Hampi         | 2026-12-11 | 2026-12-25 | Issued   |
+| 21      | Kabir Sharma       | The Foggy Thames             | 2026-12-09 | 2026-12-30 | Issued   |
+| 22      | Sneha Iyer         | Cloud Architecture Basics    | 2026-12-12 | 2026-12-26 | Issued   |
+| 23      | Vikram Rao         | Quantum Garden               | 2026-12-10 | 2026-12-31 | Issued   |
+| 24      | Neha Kapoor        | River of Saffron             | 2026-12-14 | 2026-12-28 | Issued   |
+| 25      | Arjun Verma        | Mindful Productivity         | 2026-12-12 | 2027-01-02 | Issued   |
++---------+--------------------+------------------------------+------------+------------+----------+
+(25 rows)
+
+>>> D7. LEFT JOIN: books that have never been borrowed
++---------+-----------------------------+---------------+
+| book_id | title                       | isbn          |
++---------+-----------------------------+---------------+
+| 15      | Data Structures in Practice | 9780100000015 |
++---------+-----------------------------+---------------+
+(1 rows)
+
+>>> D8. LEFT JOIN: members who have never borrowed a book
++-----------+---------------+--------------------------------------+
+| member_id | member_name   | email                                |
++-----------+---------------+--------------------------------------+
+| 14        | Tara Kulkarni | tara.kulkarni@members.shelfwise.test |
++-----------+---------------+--------------------------------------+
+(1 rows)
+
+>>> D9. Number of loans per member, highest first, showing only members with 2 or more loans
++--------------+------------+
+| member_name  | loan_count |
++--------------+------------+
+| Aarav Menon  | 2          |
+| Arjun Verma  | 2          |
+| Diya Nair    | 2          |
+| Kabir Sharma | 2          |
+| Neha Kapoor  | 2          |
+| Sneha Iyer   | 2          |
+| Vikram Rao   | 2          |
++--------------+------------+
+(7 rows)
+
+>>> D10. Fine due per overdue loan: days late * rate by membership type (CASE and julianday())
++---------+--------------------+-----------------+------------------------------+------------+-----------+--------------+-------------+
+| loan_id | member_name        | membership_type | title                        | due_date   | days_late | rate_per_day | fine_due_rs |
++---------+--------------------+-----------------+------------------------------+------------+-----------+--------------+-------------+
+| 11      | Anjali Patil       | Standard        | Midnight at Victoria Station | 2026-12-12 | 6         | 5            | 30          |
+| 13      | Ritu Deshpande     | Standard        | Letters from Bombay          | 2026-12-14 | 4         | 5            | 20          |
+| 15      | Reyansh Chatterjee | Standard        | Fortresses of Sahyadri       | 2026-12-15 | 3         | 5            | 15          |
+| 10      | Siddharth Bose     | Premium         | Echoes of Deccan             | 2026-12-11 | 7         | 2            | 14          |
+| 12      | Karan Malhotra     | Premium         | Practical Python Patterns    | 2026-12-13 | 5         | 2            | 10          |
+| 14      | Anaya Gupta        | Premium         | Cloud Architecture Basics    | 2026-12-15 | 3         | 2            | 6           |
++---------+--------------------+-----------------+------------------------------+------------+-----------+--------------+-------------+
+(6 rows)
+
+>>> C8b. Attempt DELETE on Member with existing Loans (ON DELETE RESTRICT failure proof)
+SQLite Error (IntegrityError): FOREIGN KEY constraint failed
